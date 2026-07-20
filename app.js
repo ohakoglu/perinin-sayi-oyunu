@@ -15,7 +15,7 @@ const tableView = document.querySelector("#tableView");
 const tableGrid = document.querySelector("#tableGrid");
 const tabButtons = document.querySelectorAll(".tab-button");
 
-const STORAGE_KEY = "carpim-bahcesi-progress";
+const STORAGE_KEY = "perinin-sayi-oyunu-progress";
 const encouragements = [
   "Harika!",
   "Çok iyi gidiyorsun!",

@@ -1,9 +1,9 @@
 {
-  "name": "Çarpım Bahçesi",
-  "short_name": "Çarpım",
+  "name": "Peri'nin Sayı Oyunu",
+  "short_name": "Peri",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#f8fbf7",
   "theme_color": "#2d7d6c",
-  "description": "Çocuklar için basit ve mobil uyumlu çarpım tablosu uygulaması."
+  "description": "Peri için basit ve mobil uyumlu çarpım tablosu oyunu."
 }

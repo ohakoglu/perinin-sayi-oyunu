@@ -1,6 +1,6 @@
-# Çarpım Bahçesi
+# Peri'nin Sayı Oyunu
 
-9 yaş civarı çocuklar için mobil öncelikli, basit bir çarpım tablosu uygulaması.
+9 yaş civarı çocuklar için mobil öncelikli, basit bir çarpım tablosu oyunu.
 
 ## Özellikler
 

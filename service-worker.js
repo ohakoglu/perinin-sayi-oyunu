@@ -1,4 +1,4 @@
-const CACHE_NAME = "carpim-bahcesi-v1";
+const CACHE_NAME = "perinin-sayi-oyunu-v1";
 const FILES = [
   "./",
   "./index.html",

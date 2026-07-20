@@ -36,5 +36,5 @@ http.createServer((request, response) => {
     response.end(data);
   });
 }).listen(port, host, () => {
-  console.log(`Çarpım Bahçesi: http://${host}:${port}`);
+  console.log(`Peri'nin Sayı Oyunu: http://${host}:${port}`);
 });
