@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#2d7d6c">
+    <title>Çarpım Bahçesi</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="top-panel" aria-labelledby="app-title">
+        <div>
+          <p class="eyebrow">9 yaş için çarpım pratiği</p>
+          <h1 id="app-title">Çarpım Bahçesi</h1>
+        </div>
+        <div class="streak-card" aria-label="Bugünkü seri">
+          <span id="streakCount">0</span>
+          <small>doğru seri</small>
+        </div>
+      </section>
+
+      <section class="mode-tabs" aria-label="Çalışma modu">
+        <button class="tab-button active" type="button" data-mode="quiz">Quiz</button>
+        <button class="tab-button" type="button" data-mode="table">Tablo</button>
+      </section>
+
+      <section class="controls" aria-label="Çarpım tablosu seçimi">
+        <label for="tableSelect">Hangi tablo?</label>
+        <select id="tableSelect">
+          <option value="mix">Karışık</option>
+          <option value="2">2'ler</option>
+          <option value="3">3'ler</option>
+          <option value="4">4'ler</option>
+          <option value="5">5'ler</option>
+          <option value="6">6'lar</option>
+          <option value="7">7'ler</option>
+          <option value="8">8'ler</option>
+          <option value="9">9'lar</option>
+          <option value="10">10'lar</option>
+        </select>
+      </section>
+
+      <section id="quizView" class="quiz-view">
+        <div class="question-card">
+          <p class="question-label">Sonraki soru</p>
+          <div class="question" id="questionText">3 × 4</div>
+          <p class="hint" id="hintText">İpucu burada görünecek.</p>
+        </div>
+
+        <form id="answerForm" class="answer-form">
+          <label for="answerInput">Cevabın</label>
+          <div class="answer-row">
+            <input id="answerInput" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="?" aria-describedby="feedbackText">
+            <button type="submit">Kontrol Et</button>
+          </div>
+        </form>
+
+        <p id="feedbackText" class="feedback" role="status" aria-live="polite">Hazırsan cevabı yaz.</p>
+
+        <div class="stats-grid" aria-label="İlerleme">
+          <div>
+            <strong id="correctCount">0</strong>
+            <span>doğru</span>
+          </div>
+          <div>
+            <strong id="attemptCount">0</strong>
+            <span>deneme</span>
+          </div>
+          <div>
+            <strong id="bestStreak">0</strong>
+            <span>en iyi seri</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="newQuestionButton" class="secondary-button" type="button">Yeni Soru</button>
+          <button id="resetButton" class="ghost-button" type="button">Sıfırla</button>
+        </div>
+      </section>
+
+      <section id="tableView" class="table-view" hidden>
+        <div class="table-grid" id="tableGrid" aria-label="Çarpım tablosu kartları"></div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

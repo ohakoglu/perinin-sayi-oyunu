@@ -1,0 +1,9 @@
+{
+  "name": "Çarpım Bahçesi",
+  "short_name": "Çarpım",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f8fbf7",
+  "theme_color": "#2d7d6c",
+  "description": "Çocuklar için basit ve mobil uyumlu çarpım tablosu uygulaması."
+}
