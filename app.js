@@ -1,3 +1,9 @@
+const loginView = document.querySelector("#loginView");
+const loginForm = document.querySelector("#loginForm");
+const usernameInput = document.querySelector("#usernameInput");
+const passwordInput = document.querySelector("#passwordInput");
+const loginFeedback = document.querySelector("#loginFeedback");
+const appShell = document.querySelector("#appShell");
 const tableSelect = document.querySelector("#tableSelect");
 const questionText = document.querySelector("#questionText");
 const hintText = document.querySelector("#hintText");
@@ -28,7 +34,11 @@ const rewardMessage = document.querySelector("#rewardMessage");
 const sendMailButton = document.querySelector("#sendMailButton");
 const closeRewardButton = document.querySelector("#closeRewardButton");
 
-const STORAGE_KEY = "perinin-sayi-oyunu-progress-v2";
+const LEGACY_STORAGE_KEY = "perinin-sayi-oyunu-progress-v2";
+const STORAGE_KEY = "perinin-sayi-oyunu-progress-peri-v3";
+const SESSION_KEY = "perinin-sayi-oyunu-authenticated";
+const LOGIN_USER = "peri";
+const LOGIN_PASSWORD = "1313";
 const PARENT_EMAIL = "ohakoglu@gmail.com";
 const todayKey = new Date().toISOString().slice(0, 10);
 const encouragements = ["Harika!", "Çok iyi gidiyorsun!", "Süper cevap!", "İşte bu!", "Zihnin ışıldıyor!"];
@@ -130,7 +140,16 @@ function defaultState() {
   };
 }
 
+function migrateLegacyProgress() {
+  if (localStorage.getItem(STORAGE_KEY) || !localStorage.getItem(LEGACY_STORAGE_KEY)) {
+    return;
+  }
+
+  localStorage.setItem(STORAGE_KEY, localStorage.getItem(LEGACY_STORAGE_KEY));
+}
+
 function loadProgress() {
+  migrateLegacyProgress();
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved) {
@@ -435,10 +454,36 @@ function setMode(mode) {
   if (mode === "badges") renderBadges();
 }
 
+function showApp() {
+  loginView.hidden = true;
+  appShell.hidden = false;
+  loadProgress();
+  updateStats();
+  renderBadges();
+  makeQuestion();
+}
+
+function handleLogin(event) {
+  event.preventDefault();
+  const user = usernameInput.value.trim().toLocaleLowerCase("tr-TR");
+  const password = passwordInput.value.trim();
+
+  if (user === LOGIN_USER && password === LOGIN_PASSWORD) {
+    sessionStorage.setItem(SESSION_KEY, "yes");
+    loginFeedback.textContent = "";
+    showApp();
+    return;
+  }
+
+  loginFeedback.textContent = "Kullanıcı adı veya şifreyi tekrar deneyelim.";
+  passwordInput.select();
+}
+
 function pick(items) {
   return items[Math.floor(Math.random() * items.length)];
 }
 
+loginForm.addEventListener("submit", handleLogin);
 answerForm.addEventListener("submit", checkAnswer);
 newQuestionButton.addEventListener("click", makeQuestion);
 resetButton.addEventListener("click", () => {
@@ -466,7 +511,10 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-loadProgress();
-updateStats();
-renderBadges();
-makeQuestion();
+if (sessionStorage.getItem(SESSION_KEY) === "yes") {
+  showApp();
+} else {
+  appShell.hidden = true;
+  loginView.hidden = false;
+  usernameInput.focus();
+}
