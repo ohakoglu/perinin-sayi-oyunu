@@ -140,6 +140,7 @@ function defaultState() {
     todayCorrect: 0,
     dayStreak: 0,
     lastPracticeDay: "",
+    lastJourneyProgressDay: "",
     tableCorrect: {},
     mixedCorrect: 0,
     earnedBadges: [],
@@ -173,6 +174,7 @@ function loadProgress() {
       state.earnedBadges = saved.earnedBadges || [];
       state.giftRequests = saved.giftRequests || [];
       state.rewardPlans = saved.rewardPlans || {};
+      state.lastJourneyProgressDay = saved.lastJourneyProgressDay || "";
     }
   } catch {
     localStorage.removeItem(STORAGE_KEY);
@@ -222,14 +224,22 @@ function updateStats() {
   dayStreak.textContent = state.dayStreak;
   badgeCount.textContent = `${earned}/50`;
   badgeProgressText.textContent = `${earned}/50`;
-  journeyProgressText.textContent = `${Math.min(state.dayStreak, 40)}/40 gün`;
+  journeyProgressText.textContent = `${Math.min(state.dayStreak, 40)}/40 yol günü`;
   renderJourney();
 }
 
 function updatePracticeDay() {
-  if (state.lastPracticeDay === todayKey) return;
-  state.dayStreak = isYesterday(state.lastPracticeDay) ? state.dayStreak + 1 : 1;
   state.lastPracticeDay = todayKey;
+}
+
+function updateJourneyProgress() {
+  if (state.todayCorrect < 100 || state.lastJourneyProgressDay === todayKey) {
+    return;
+  }
+
+  state.dayStreak += 1;
+  state.lastJourneyProgressDay = todayKey;
+  feedbackText.textContent = "Bugünkü 100 doğru tamamlandı. Yol haritasında 1 gün ilerledin.";
 }
 
 function isYesterday(dateText) {
@@ -257,6 +267,7 @@ function checkAnswer(event) {
     updatePracticeDay();
     state.correct += 1;
     state.todayCorrect += 1;
+    updateJourneyProgress();
     state.streak += 1;
     state.best = Math.max(state.best, state.streak);
     state.perfectRun += 1;
@@ -406,7 +417,7 @@ function sendRewardMail() {
 }
 
 function buildRewardMailBody(reward, customMessage) {
-  const baseStats = `Toplam doğru: ${state.correct}\nBugünkü doğru: ${state.todayCorrect}\nGünlük seri: ${state.dayStreak}\nKazanılan rozet: ${state.earnedBadges.length}/50`;
+  const baseStats = `Toplam doğru: ${state.correct}\nBugünkü doğru: ${state.todayCorrect}\nYol günü: ${state.dayStreak}\nKazanılan rozet: ${state.earnedBadges.length}/50`;
   const childMessage = customMessage ? `\n\nPeri'nin mesajı:\n${customMessage}` : "";
 
   if (reward.kind === "badge") {
@@ -414,7 +425,7 @@ function buildRewardMailBody(reward, customMessage) {
   }
 
   const stop = reward.stop || REWARD_STOPS[REWARD_STOPS.length - 1];
-  return `Merhaba baba,\n\nPeri ${stop.days}. gün ödül durağına ulaştı.\n\nÖdül türü: ${stop.type}\nÖdül kaynağı: ${stop.owner}\n\n${baseStats}${childMessage}\n\nBu ödül düzenli emeği kutlamak için planlandı.`;
+  return `Merhaba baba,\n\nPeri ${stop.days}. yol günü ödül durağına ulaştı.\n\nÖdül türü: ${stop.type}\nÖdül kaynağı: ${stop.owner}\n\n${baseStats}${childMessage}\n\nBu ödül düzenli emeği kutlamak için planlandı.`;
 }
 
 function closeReward() {
@@ -477,18 +488,26 @@ function renderJourney() {
     ? `Sıradaki ödül: ${nextStop.title} - ${nextStop.type}`
     : "Tüm ödül durakları tamamlandı";
 
-  REWARD_STOPS.forEach((stop) => {
-    const reached = state.dayStreak >= stop.days;
-    const current = nextStop && nextStop.id === stop.id;
+  for (let day = 1; day <= 40; day += 1) {
+    const stop = REWARD_STOPS.find((item) => item.days === day);
+    const reached = state.dayStreak >= day;
+    const current = !reached && state.dayStreak + 1 === day;
     const item = document.createElement("article");
-    item.className = `journey-stop${reached ? " reached" : ""}${current ? " current" : ""}`;
-    item.innerHTML = `
-      <strong>${stop.days}. gün</strong>
-      <span>${stop.title}</span>
-      <em>${stop.owner}: ${stop.type}</em>
-    `;
+    item.className = `journey-day${reached ? " reached" : ""}${current ? " current" : ""}${stop ? " reward" : ""}`;
+    item.setAttribute("aria-label", stop ? `${day}. gün ödül durağı: ${stop.title}` : `${day}. gün durağı`);
+
+    const dot = document.createElement("strong");
+    dot.textContent = String(day);
+    item.appendChild(dot);
+
+    if (stop) {
+      const label = document.createElement("span");
+      label.textContent = stop.final ? "Büyük ödül" : stop.title;
+      item.appendChild(label);
+    }
+
     journeyMap.appendChild(item);
-  });
+  }
 }
 
 function getNextRewardStop() {
@@ -515,7 +534,7 @@ function sendRewardPlanMail(event) {
   planFeedback.textContent = "Mail taslağı hazırlandı.";
 
   const subject = `Peri sıradaki ödülünü seçti: ${stop.title}`;
-  const body = `Merhaba baba,\n\nPeri yolculuğunun sıradaki ödülünü seçti.\n\nDurak: ${stop.days}. gün - ${stop.title}\nÖdül türü: ${stop.type}\nÖdül kaynağı: ${stop.owner}\n\nPeri'nin istediği içerik:\n${choice}\n\nŞu anki günlük seri: ${state.dayStreak}/${stop.days}\n\nBu seçim yolun başında hedefini bilmesi için yapıldı.`;
+  const body = `Merhaba baba,\n\nPeri yol haritasındaki sıradaki ödülünü seçti.\n\nDurak: ${stop.days}. gün - ${stop.title}\nÖdül türü: ${stop.type}\nÖdül kaynağı: ${stop.owner}\n\nPeri'nin istediği içerik:\n${choice}\n\nŞu anki yol günü: ${state.dayStreak}/${stop.days}\n\nBu seçim yolun başında hedefini bilmesi için yapıldı. Her yol günü için aynı gün 100 doğru cevap gerekir.`;
   window.location.href = `mailto:${PARENT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
