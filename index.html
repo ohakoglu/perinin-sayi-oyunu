@@ -84,7 +84,24 @@
 
         <section class="kind-note" aria-labelledby="noteTitle">
           <h2 id="noteTitle">Peri'ye küçük not</h2>
-          <p>Rozetler, ne kadar dikkatle çalıştığını fark etmemize yardım eder. Yanlış cevap öğrenmenin normal bir parçasıdır; önemli olan sakin kalıp yeniden denemektir. Her 10 günlük düzenli çalışmada babana bir hediye isteği gönderebilirsin. 50 rozetin tamamı bitince büyük hediye isteği açılır.</p>
+          <p>Rozetler çabanı görünür yapar; ödül yolu da düzenli çalışmayı kutlamak içindir. Yanlış cevap öğrenmenin normal bir parçasıdır. Ödül içeriklerini sen seçebilirsin, baba ve anne de bunu birlikte değerlendirebilir.</p>
+        </section>
+
+        <section class="journey-panel" aria-labelledby="journeyTitle">
+          <div class="journey-head">
+            <div>
+              <p class="eyebrow">Ödül yolu</p>
+              <h2 id="journeyTitle">40 günlük yolculuk</h2>
+            </div>
+            <strong id="journeyProgressText">0/40 gün</strong>
+          </div>
+          <div class="journey-track" id="journeyMap" aria-label="Ödül durakları"></div>
+          <form id="rewardPlanForm" class="reward-plan">
+            <label for="rewardChoiceInput" id="rewardChoiceLabel">Sıradaki ödül için ne istersin?</label>
+            <textarea id="rewardChoiceInput" rows="3" placeholder="Örneğin: şu kitabı istiyorum, şu oyuncak olsun, şu etkinliğe gitmek isterim."></textarea>
+            <button class="secondary-button" type="submit">Ödül fikrimi babaya gönder</button>
+            <p id="planFeedback" class="plan-feedback" role="status" aria-live="polite"></p>
+          </form>
         </section>
 
         <div class="actions">
@@ -102,7 +119,10 @@
           <strong id="badgeProgressText">0/50</strong>
         </div>
         <p class="badge-help">Rozetler çabayı görünür yapar. Hepsini hemen almak gerekmez; küçük adımlar da değerlidir.</p>
-        <div class="badge-grid" id="badgeGrid" aria-label="Rozetler"></div>
+        <h3 class="badge-section-title">Rozetlerim</h3>
+        <div class="badge-grid" id="earnedBadgeGrid" aria-label="Kazanılmış rozetler"></div>
+        <h3 class="badge-section-title">Diğer rozetler</h3>
+        <div class="badge-grid" id="lockedBadgeGrid" aria-label="Henüz kazanılmamış rozetler"></div>
       </section>
 
       <section id="tableView" class="table-view" hidden>
@@ -116,6 +136,8 @@
         <p class="eyebrow" id="rewardKind">Yeni rozet</p>
         <h2 id="rewardTitle">Harika!</h2>
         <p id="rewardMessage"></p>
+        <label class="reward-note-label" for="rewardNoteInput">Babana eklemek istediğin mesaj</label>
+        <textarea id="rewardNoteInput" rows="3" placeholder="İstersen buraya kendi mesajını yaz."></textarea>
         <div class="reward-actions">
           <button id="sendMailButton" class="secondary-button" type="button">Babaya haber ver</button>
           <button id="closeRewardButton" class="ghost-button" type="button">Devam et</button>
