@@ -1,4 +1,4 @@
-const CACHE_NAME = "perinin-sayi-oyunu-v5";
+const CACHE_NAME = "perinin-sayi-oyunu-v6";
 const BADGES = Array.from({ length: 50 }, (_, index) => `./assets/badges/badge-${String(index + 1).padStart(2, "0")}.svg`);
 const FILES = [
   "./",

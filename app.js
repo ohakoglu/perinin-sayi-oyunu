@@ -42,11 +42,12 @@ const sendMailButton = document.querySelector("#sendMailButton");
 const closeRewardButton = document.querySelector("#closeRewardButton");
 const rewardNoteInput = document.querySelector("#rewardNoteInput");
 
-const LEGACY_STORAGE_KEY = "perinin-sayi-oyunu-progress-v2";
-const STORAGE_KEY = "perinin-sayi-oyunu-progress-peri-v3";
-const SESSION_KEY = "perinin-sayi-oyunu-authenticated";
-const LOGIN_USER = "peri";
-const LOGIN_PASSWORD = "1313";
+const STORAGE_VERSION = "v6";
+const SESSION_USER_KEY = "perinin-sayi-oyunu-current-user";
+const ACCOUNTS = {
+  peri: { label: "Peri", password: "1313" },
+  onur: { label: "Onur", password: "1313" }
+};
 const PARENT_EMAIL = "ohakoglu@gmail.com";
 const REWARD_STOPS = [
   { id: "stop-10", days: 10, title: "1. ara ödül", owner: "Babadan", type: "Oyuncak ya da kitap hakkı", final: false },
@@ -122,6 +123,7 @@ const BADGES = [
   ...explorerMilestones.map(([id, title, target]) => ({ id, title, target, type: "special", description: specialDescription(id, target) }))
 ].slice(0, 50).map((badge, index) => ({ ...badge, image: `assets/badges/badge-${String(index + 1).padStart(2, "0")}.svg` }));
 
+let currentUser = "peri";
 let state = defaultState();
 let rewardQueue = [];
 let activeReward = null;
@@ -156,18 +158,22 @@ function defaultState() {
   };
 }
 
-function migrateLegacyProgress() {
-  if (localStorage.getItem(STORAGE_KEY) || !localStorage.getItem(LEGACY_STORAGE_KEY)) {
-    return;
-  }
+function normalizeUserName(value) {
+  return value.trim().toLocaleLowerCase("tr-TR");
+}
 
-  localStorage.setItem(STORAGE_KEY, localStorage.getItem(LEGACY_STORAGE_KEY));
+function storageKeyFor(user) {
+  return `perinin-sayi-oyunu-progress-${user}-${STORAGE_VERSION}`;
+}
+
+function currentAccountLabel() {
+  return ACCOUNTS[currentUser]?.label || "Peri";
 }
 
 function loadProgress() {
-  migrateLegacyProgress();
+  const key = storageKeyFor(currentUser);
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const saved = JSON.parse(localStorage.getItem(key));
     if (saved) {
       state = { ...defaultState(), ...saved };
       state.tableCorrect = saved.tableCorrect || {};
@@ -175,15 +181,18 @@ function loadProgress() {
       state.giftRequests = saved.giftRequests || [];
       state.rewardPlans = saved.rewardPlans || {};
       state.lastJourneyProgressDay = saved.lastJourneyProgressDay || "";
+    } else {
+      state = defaultState();
     }
   } catch {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(key);
+    state = defaultState();
   }
   rolloverToday();
 }
 
 function saveProgress() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  localStorage.setItem(storageKeyFor(currentUser), JSON.stringify(state));
 }
 
 function rolloverToday() {
@@ -406,26 +415,28 @@ function showNextReward() {
 function sendRewardMail() {
   if (!activeReward) return;
   const customMessage = rewardNoteInput.value.trim();
+  const playerName = currentAccountLabel();
   const subject = activeReward.kind === "badge"
-    ? `Peri yeni rozet kazandı: ${activeReward.badge.title}`
+    ? `${playerName} yeni rozet kazandı: ${activeReward.badge.title}`
     : activeReward.kind === "gift"
-      ? `Peri ödül durağına ulaştı: ${activeReward.stop.title}`
-      : "Peri büyük ödül durağına ulaştı";
+      ? `${playerName} ödül durağına ulaştı: ${activeReward.stop.title}`
+      : `${playerName} büyük ödül durağına ulaştı`;
   const body = buildRewardMailBody(activeReward, customMessage);
 
   window.location.href = `mailto:${PARENT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 function buildRewardMailBody(reward, customMessage) {
+  const playerName = currentAccountLabel();
   const baseStats = `Toplam doğru: ${state.correct}\nBugünkü doğru: ${state.todayCorrect}\nYol günü: ${state.dayStreak}\nKazanılan rozet: ${state.earnedBadges.length}/50`;
-  const childMessage = customMessage ? `\n\nPeri'nin mesajı:\n${customMessage}` : "";
+  const childMessage = customMessage ? `\n\n${playerName}'nin mesajı:\n${customMessage}` : "";
 
   if (reward.kind === "badge") {
-    return `Merhaba baba,\n\nPeri bugün "${reward.badge.title}" rozetini kazandı.\n\nRozet bilgisi: ${reward.badge.description}\n\n${baseStats}${childMessage}\n\nBu mesaj Peri'nin Sayı Oyunu tarafından hazırlandı.`;
+    return `Merhaba baba,\n\n${playerName} bugün "${reward.badge.title}" rozetini kazandı.\n\nRozet bilgisi: ${reward.badge.description}\n\n${baseStats}${childMessage}\n\nBu mesaj Peri'nin Sayı Oyunu tarafından hazırlandı.`;
   }
 
   const stop = reward.stop || REWARD_STOPS[REWARD_STOPS.length - 1];
-  return `Merhaba baba,\n\nPeri ${stop.days}. yol günü ödül durağına ulaştı.\n\nÖdül türü: ${stop.type}\nÖdül kaynağı: ${stop.owner}\n\n${baseStats}${childMessage}\n\nBu ödül düzenli emeği kutlamak için planlandı.`;
+  return `Merhaba baba,\n\n${playerName} ${stop.days}. yol günü ödül durağına ulaştı.\n\nÖdül türü: ${stop.type}\nÖdül kaynağı: ${stop.owner}\n\n${baseStats}${childMessage}\n\nBu ödül düzenli emeği kutlamak için planlandı.`;
 }
 
 function closeReward() {
@@ -533,8 +544,9 @@ function sendRewardPlanMail(event) {
   saveProgress();
   planFeedback.textContent = "Mail taslağı hazırlandı.";
 
-  const subject = `Peri sıradaki ödülünü seçti: ${stop.title}`;
-  const body = `Merhaba baba,\n\nPeri yol haritasındaki sıradaki ödülünü seçti.\n\nDurak: ${stop.days}. gün - ${stop.title}\nÖdül türü: ${stop.type}\nÖdül kaynağı: ${stop.owner}\n\nPeri'nin istediği içerik:\n${choice}\n\nŞu anki yol günü: ${state.dayStreak}/${stop.days}\n\nBu seçim yolun başında hedefini bilmesi için yapıldı. Her yol günü için aynı gün 100 doğru cevap gerekir.`;
+  const playerName = currentAccountLabel();
+  const subject = `${playerName} sıradaki ödülünü seçti: ${stop.title}`;
+  const body = `Merhaba baba,\n\n${playerName} yol haritasındaki sıradaki ödülünü seçti.\n\nDurak: ${stop.days}. gün - ${stop.title}\nÖdül türü: ${stop.type}\nÖdül kaynağı: ${stop.owner}\n\n${playerName}'nin istediği içerik:\n${choice}\n\nŞu anki yol günü: ${state.dayStreak}/${stop.days}\n\nBu seçim yolun başında hedefini bilmesi için yapıldı. Her yol günü için aynı gün 100 doğru cevap gerekir.`;
   window.location.href = `mailto:${PARENT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
@@ -582,11 +594,13 @@ function showApp() {
 
 function handleLogin(event) {
   event.preventDefault();
-  const user = usernameInput.value.trim().toLocaleLowerCase("tr-TR");
+  const user = normalizeUserName(usernameInput.value);
   const password = passwordInput.value.trim();
+  const account = ACCOUNTS[user];
 
-  if (user === LOGIN_USER && password === LOGIN_PASSWORD) {
-    sessionStorage.setItem(SESSION_KEY, "yes");
+  if (account && password === account.password) {
+    currentUser = user;
+    sessionStorage.setItem(SESSION_USER_KEY, user);
     loginFeedback.textContent = "";
     showApp();
     return;
@@ -629,7 +643,9 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-if (sessionStorage.getItem(SESSION_KEY) === "yes") {
+const savedSessionUser = sessionStorage.getItem(SESSION_USER_KEY);
+if (savedSessionUser && ACCOUNTS[savedSessionUser]) {
+  currentUser = savedSessionUser;
   showApp();
 } else {
   appShell.hidden = true;
