@@ -20,9 +20,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top left, rgba(242, 184, 75, 0.22), transparent 32rem),
-    linear-gradient(180deg, #f8fbf7 0%, #eef8f3 100%);
+  background: radial-gradient(circle at top left, rgba(242, 184, 75, 0.22), transparent 32rem), linear-gradient(180deg, #f8fbf7 0%, #eef8f3 100%);
   color: var(--ink);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -34,7 +32,7 @@ select {
 }
 
 .app-shell {
-  width: min(100%, 720px);
+  width: min(100%, 760px);
   min-height: 100vh;
   margin: 0 auto;
   padding: 18px;
@@ -59,11 +57,20 @@ select {
   font-weight: 800;
 }
 
-h1 {
+h1,
+h2 {
   margin: 0;
+  letter-spacing: 0;
+}
+
+h1 {
   font-size: clamp(2rem, 12vw, 3.35rem);
   line-height: 0.95;
-  letter-spacing: 0;
+}
+
+h2 {
+  font-size: 1.35rem;
+  line-height: 1.15;
 }
 
 .streak-card {
@@ -94,13 +101,14 @@ h1 {
 .controls,
 .question-card,
 .stats-grid,
-.actions {
+.actions,
+.kind-note {
   margin-top: 14px;
 }
 
 .mode-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   padding: 6px;
   background: rgba(45, 125, 108, 0.1);
@@ -122,7 +130,9 @@ h1 {
   box-shadow: 0 8px 20px rgba(25, 49, 43, 0.1);
 }
 
-.controls {
+.controls,
+.kind-note,
+.badge-summary {
   display: grid;
   gap: 8px;
   padding: 14px;
@@ -165,10 +175,12 @@ input:focus {
 }
 
 .question-label,
-.hint {
+.hint,
+.badge-help,
+.kind-note p {
   margin: 0;
   color: var(--muted);
-  font-weight: 800;
+  font-weight: 750;
 }
 
 .question {
@@ -257,7 +269,7 @@ button {
 }
 
 .stats-grid strong {
-  font-size: 1.7rem;
+  font-size: 1.55rem;
   line-height: 1;
 }
 
@@ -267,7 +279,8 @@ button {
   font-weight: 800;
 }
 
-.actions {
+.actions,
+.reward-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
@@ -282,7 +295,8 @@ button {
   font-weight: 900;
 }
 
-.table-view {
+.table-view,
+.badges-view {
   margin-top: 14px;
 }
 
@@ -306,6 +320,106 @@ button {
   text-align: center;
 }
 
+.badge-summary {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.badge-summary strong {
+  color: var(--primary-dark);
+  font-size: 1.3rem;
+}
+
+.badge-help {
+  padding: 0 2px 12px;
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.badge-card {
+  min-height: 176px;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 8px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid rgba(45, 125, 108, 0.14);
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(36, 73, 64, 0.08);
+}
+
+.badge-card.locked {
+  filter: grayscale(0.85);
+  opacity: 0.58;
+}
+
+.badge-card img {
+  width: 74px;
+  height: 74px;
+}
+
+.badge-card strong {
+  font-size: 1rem;
+  line-height: 1.15;
+}
+
+.badge-card span {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.badge-card em {
+  align-self: end;
+  color: var(--primary-dark);
+  font-size: 0.78rem;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.reward-dialog {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(25, 49, 43, 0.42);
+  z-index: 10;
+}
+
+.reward-dialog[hidden] {
+  display: none;
+}
+
+.reward-card {
+  width: min(100%, 420px);
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.reward-card img {
+  justify-self: center;
+  width: 96px;
+  height: 96px;
+}
+
+.reward-card p {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 750;
+}
+
 @media (max-width: 440px) {
   .app-shell {
     padding: 12px;
@@ -321,7 +435,13 @@ button {
   }
 
   .answer-row,
-  .actions {
+  .actions,
+  .reward-actions,
+  .badge-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .badge-grid {
     grid-template-columns: 1fr;
   }
 }

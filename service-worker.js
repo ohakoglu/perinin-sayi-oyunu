@@ -1,16 +1,18 @@
-const CACHE_NAME = "perinin-sayi-oyunu-v1";
+const CACHE_NAME = "perinin-sayi-oyunu-v2";
+const BADGES = Array.from({ length: 50 }, (_, index) => `./assets/badges/badge-${String(index + 1).padStart(2, "0")}.svg`);
 const FILES = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
-  "./manifest.json"
+  "./manifest.json",
+  "./assets/badges/gift.svg",
+  "./assets/badges/grand-gift.svg",
+  ...BADGES
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(FILES))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(FILES)));
 });
 
 self.addEventListener("activate", (event) => {
@@ -22,11 +24,6 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") {
-    return;
-  }
-
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
+  if (event.request.method !== "GET") return;
+  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
 });

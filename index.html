@@ -15,7 +15,7 @@
           <p class="eyebrow">9 yaş için çarpım pratiği</p>
           <h1 id="app-title">Peri'nin Sayı Oyunu</h1>
         </div>
-        <div class="streak-card" aria-label="Bugünkü seri">
+        <div class="streak-card" aria-label="Bugünkü doğru seri">
           <span id="streakCount">0</span>
           <small>doğru seri</small>
         </div>
@@ -23,6 +23,7 @@
 
       <section class="mode-tabs" aria-label="Çalışma modu">
         <button class="tab-button active" type="button" data-mode="quiz">Quiz</button>
+        <button class="tab-button" type="button" data-mode="badges">Rozetler</button>
         <button class="tab-button" type="button" data-mode="table">Tablo</button>
       </section>
 
@@ -60,19 +61,18 @@
         <p id="feedbackText" class="feedback" role="status" aria-live="polite">Hazırsan cevabı yaz.</p>
 
         <div class="stats-grid" aria-label="İlerleme">
-          <div>
-            <strong id="correctCount">0</strong>
-            <span>doğru</span>
-          </div>
-          <div>
-            <strong id="attemptCount">0</strong>
-            <span>deneme</span>
-          </div>
-          <div>
-            <strong id="bestStreak">0</strong>
-            <span>en iyi seri</span>
-          </div>
+          <div><strong id="correctCount">0</strong><span>doğru</span></div>
+          <div><strong id="attemptCount">0</strong><span>deneme</span></div>
+          <div><strong id="bestStreak">0</strong><span>en iyi seri</span></div>
+          <div><strong id="todayCorrect">0</strong><span>bugün</span></div>
+          <div><strong id="dayStreak">0</strong><span>günlük seri</span></div>
+          <div><strong id="badgeCount">0/50</strong><span>rozet</span></div>
         </div>
+
+        <section class="kind-note" aria-labelledby="noteTitle">
+          <h2 id="noteTitle">Peri'ye küçük not</h2>
+          <p>Rozetler, ne kadar dikkatle çalıştığını fark etmemize yardım eder. Yanlış cevap öğrenmenin normal bir parçasıdır; önemli olan sakin kalıp yeniden denemektir. Her 10 günlük düzenli çalışmada babana bir hediye isteği gönderebilirsin. 50 rozetin tamamı bitince büyük hediye isteği açılır.</p>
+        </section>
 
         <div class="actions">
           <button id="newQuestionButton" class="secondary-button" type="button">Yeni Soru</button>
@@ -80,10 +80,35 @@
         </div>
       </section>
 
+      <section id="badgesView" class="badges-view" hidden>
+        <div class="badge-summary">
+          <div>
+            <p class="eyebrow">Rozet albümü</p>
+            <h2>50 rozetlik yolculuk</h2>
+          </div>
+          <strong id="badgeProgressText">0/50</strong>
+        </div>
+        <p class="badge-help">Rozetler çabayı görünür yapar. Hepsini hemen almak gerekmez; küçük adımlar da değerlidir.</p>
+        <div class="badge-grid" id="badgeGrid" aria-label="Rozetler"></div>
+      </section>
+
       <section id="tableView" class="table-view" hidden>
         <div class="table-grid" id="tableGrid" aria-label="Çarpım tablosu kartları"></div>
       </section>
     </main>
+
+    <section id="rewardDialog" class="reward-dialog" hidden aria-live="polite">
+      <div class="reward-card" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+        <img id="rewardImage" src="" alt="" width="96" height="96">
+        <p class="eyebrow" id="rewardKind">Yeni rozet</p>
+        <h2 id="rewardTitle">Harika!</h2>
+        <p id="rewardMessage"></p>
+        <div class="reward-actions">
+          <button id="sendMailButton" class="secondary-button" type="button">Babaya haber ver</button>
+          <button id="closeRewardButton" class="ghost-button" type="button">Devam et</button>
+        </div>
+      </div>
+    </section>
 
     <script src="app.js"></script>
   </body>
